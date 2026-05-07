@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leo Kingdom — Foundation Guild</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      background: radial-gradient(ellipse at center, #2a1d14 0%, #0f0a07 100%);
+      color: #e8d9c0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+      overflow: hidden;
+    }
+    .stage {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 32px;
+    }
+    .slide {
+      display: none;
+      animation: fadeIn 280ms ease-out;
+    }
+    .slide.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.985); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .slide img {
+      max-width: 92vw;
+      max-height: 82vh;
+      object-fit: contain;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55), 0 6px 20px rgba(0, 0, 0, 0.35);
+      border-radius: 10px;
+      display: block;
+    }
+    .counter {
+      position: fixed;
+      top: 24px;
+      right: 28px;
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      color: rgba(232, 217, 192, 0.6);
+      letter-spacing: 0.05em;
+      user-select: none;
+    }
+    .hud {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      padding: 10px 18px;
+      background: rgba(20, 14, 9, 0.6);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(232, 217, 192, 0.08);
+      border-radius: 999px;
+      font-size: 12px;
+      color: rgba(232, 217, 192, 0.75);
+      user-select: none;
+    }
+    .hud span { display: inline-flex; align-items: center; gap: 6px; }
+    .hud kbd {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-family: ui-monospace, "SF Mono", monospace;
+      font-size: 10.5px;
+      line-height: 1;
+    }
+    .audio-state .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(232, 217, 192, 0.25);
+      transition: background 200ms;
+    }
+    .audio-state.playing .dot {
+      background: #d4a857;
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.4; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="slide active">
+      <img src="assets/leo_kingdom_1.jpeg" alt="Page 1" />
+      <audio preload="none" src="assets/leo_kingdom_1.mp3"></audio>
+    </div>
+    <div class="slide">
+      <img src="assets/leo_kingdom_2.jpeg" alt="Page 2" />
+      <audio preload="none" src="assets/leo_kingdom_2.mp3"></audio>
+    </div>
+    <div class="slide">
+      <img src="assets/leo_kingdom_3.jpeg" alt="Page 3" />
+      <audio preload="none" src="assets/leo_kingdom_3.mp3"></audio>
+    </div>
+    <div class="slide">
+      <img src="assets/leo_kingdom_4.jpeg" alt="Page 4" />
+      <audio preload="none" src="assets/leo_kingdom_4.mp3"></audio>
+    </div>
+    <div class="slide">
+      <img src="assets/leo_kingdom_5.jpeg" alt="Page 5" />
+      <audio preload="none" src="assets/leo_kingdom_5.mp3"></audio>
+    </div>
+  </div>
+
+  <div class="counter"><span id="cur">1</span> / <span id="total">5</span></div>
+
+  <div class="hud">
+    <span><kbd>←</kbd><kbd>→</kbd>&nbsp;페이지</span>
+    <span class="audio-state" id="audioState"><span class="dot"></span><kbd>Space</kbd>&nbsp;소리</span>
+  </div>
+
+  <script>
+    const slides = [...document.querySelectorAll('.slide')];
+    const cur = document.getElementById('cur');
+    const audioState = document.getElementById('audioState');
+    document.getElementById('total').textContent = slides.length;
+    let idx = 0;
+
+    const audioOf = (i) => slides[i].querySelector('audio');
+
+    const resetAllAudio = () => {
+      slides.forEach((s) => {
+        const a = s.querySelector('audio');
+        a.pause();
+        a.currentTime = 0;
+      });
+      audioState.classList.remove('playing');
+    };
+
+    const show = (i) => {
+      if (i < 0 || i >= slides.length || i === idx) return;
+      resetAllAudio();
+      slides[idx].classList.remove('active');
+      idx = i;
+      slides[idx].classList.add('active');
+      cur.textContent = idx + 1;
+    };
+
+    const toggleAudio = () => {
+      const a = audioOf(idx);
+      if (a.paused) {
+        a.play().then(() => audioState.classList.add('playing')).catch(() => {});
+      } else {
+        a.pause();
+        audioState.classList.remove('playing');
+      }
+    };
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(idx - 1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); show(idx + 1); }
+      else if (e.key === ' ') { e.preventDefault(); toggleAudio(); }
+    });
+
+    slides.forEach((s) => {
+      s.querySelector('audio').addEventListener('ended', () => {
+        audioState.classList.remove('playing');
+      });
+    });
+  </script>
+</body>
+</html>
